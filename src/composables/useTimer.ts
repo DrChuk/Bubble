@@ -45,5 +45,5 @@ export function useTimer(initialSeconds: number) {
 
     onUnmounted(() => stop());
 
-    return {start, stop, reset, returnString};
+    return {start, stop, reset, returnString, isRunning};
 }
