@@ -4,6 +4,7 @@ export function useTimer(initialSeconds: number) {
     const total = ref(initialSeconds);
     const remaining = ref(initialSeconds);
     const isRunning = ref(false);
+    const isPaused = ref(false);
     let intervalId: number | null = null;
     let endTime = 0;
 
@@ -11,18 +12,20 @@ export function useTimer(initialSeconds: number) {
         const now = Date.now();
         const left = Math.max(0, Math.ceil((endTime - now) / 1000));
         remaining.value = left;
-        if (left <= 0) stop();
+        if (left <= 0) reset();
     }
 
     function start() {
         if (isRunning.value) return;
         isRunning.value = true;
+        isPaused.value = false;
         endTime = Date.now() + remaining.value * 1000;
         intervalId = setInterval(tick, 250);
     }
 
     function stop() {
         isRunning.value = false;
+        isPaused.value = true;
         if (intervalId !== null) {
             clearInterval(intervalId);
             intervalId = null;
@@ -30,7 +33,8 @@ export function useTimer(initialSeconds: number) {
     }
 
     function reset() {
-        stop()
+        stop();
+        isPaused.value = false;
         remaining.value = total.value;
     }
 
@@ -45,5 +49,5 @@ export function useTimer(initialSeconds: number) {
 
     onUnmounted(() => stop());
 
-    return {start, stop, reset, returnString, isRunning};
+    return {start, stop, reset, returnString, isRunning, isPaused};
 }
